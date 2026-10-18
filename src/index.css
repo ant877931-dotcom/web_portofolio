@@ -1,0 +1,452 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-background: #FFFFFF;
+    --color-surface: #F8FAFC;
+    --color-surface-elevated: #FFFFFF;
+    --color-surface-subtle: #F1F5F9;
+    --color-text-primary: #111827;
+    --color-text-secondary: #4B5563;
+    --color-border: #E5E7EB;
+    --color-accent: #2563EB;
+    --color-accent-hover: #1D4ED8;
+    --color-focus-ring: #2563EB;
+
+    /* Shooting Star theme tokens - light mode */
+    --star-trail-1: linear-gradient(to right, transparent, rgba(59, 130, 246, 0.12) 30%, rgba(37, 99, 235, 0.4) 75%, #3B82F6 100%);
+    --star-trail-2: linear-gradient(to right, transparent, rgba(59, 130, 246, 0.15) 30%, rgba(37, 99, 235, 0.5) 75%, #2563EB 100%);
+    --star-trail-3: linear-gradient(to right, transparent, rgba(59, 130, 246, 0.2) 30%, rgba(37, 99, 235, 0.65) 75%, #1D4ED8 100%);
+    --star-head-color: #2563EB;
+    --star-head-glow-1: 0 0 4px 1px rgba(59, 130, 246, 0.3);
+    --star-head-glow-2: 0 0 5px 1px rgba(59, 130, 246, 0.4);
+    --star-head-glow-3: 0 0 7px 2px rgba(37, 99, 235, 0.5);
+    --star-trail-glow-1: 0 0 4px rgba(59, 130, 246, 0.2);
+    --star-trail-glow-2: 0 0 6px rgba(59, 130, 246, 0.25);
+    --star-trail-glow-3: 0 0 8px rgba(37, 99, 235, 0.35);
+    --star-opacity-1: 0.32;
+    --star-opacity-2: 0.42;
+    --star-opacity-3: 0.52;
+  }
+
+  .dark {
+    --color-background: #0B1120;
+    --color-surface: #111827;
+    --color-surface-elevated: #182234;
+    --color-surface-subtle: #0E1626;
+    --color-text-primary: #F3F4F6;
+    --color-text-secondary: #9CA3AF;
+    --color-border: #253047;
+    --color-accent: #3B82F6;
+    --color-accent-hover: #60A5FA;
+    --color-focus-ring: #3B82F6;
+
+    /* Shooting Star theme tokens - dark mode (luminous white heads & electric-blue tails) */
+    --star-trail-1: linear-gradient(to right, transparent, rgba(59, 130, 246, 0.2) 20%, rgba(59, 130, 246, 0.75) 75%, #FFFFFF 100%);
+    --star-trail-2: linear-gradient(to right, transparent, rgba(59, 130, 246, 0.25) 20%, rgba(59, 130, 246, 0.85) 75%, #FFFFFF 100%);
+    --star-trail-3: linear-gradient(to right, transparent, rgba(59, 130, 246, 0.3) 20%, rgba(59, 130, 246, 0.95) 75%, #FFFFFF 100%);
+    --star-head-color: #FFFFFF;
+    --star-head-glow-1: 0 0 5px 1px #FFFFFF, 0 0 10px 2px #3B82F6;
+    --star-head-glow-2: 0 0 6px 2px #FFFFFF, 0 0 14px 3px #3B82F6;
+    --star-head-glow-3: 0 0 8px 3px #FFFFFF, 0 0 18px 5px #3B82F6;
+    --star-trail-glow-1: 0 0 6px 1px rgba(59, 130, 246, 0.4);
+    --star-trail-glow-2: 0 0 8px 1px rgba(59, 130, 246, 0.55);
+    --star-trail-glow-3: 0 0 12px 2px rgba(59, 130, 246, 0.7);
+    --star-opacity-1: 0.75;
+    --star-opacity-2: 0.88;
+    --star-opacity-3: 1.0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    color: var(--color-text-primary);
+    background-color: var(--color-background);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  /* Accessible focus states with dark mode support */
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Support reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Suppress CSS background color transitions and smooth scroll during view transition to ensure crisp snapshot capture */
+html.gate-transitioning,
+html.gate-transitioning * {
+  transition: none !important;
+}
+
+html.gate-transitioning {
+  scroll-behavior: auto !important;
+}
+
+/* ==========================================================================
+   Gate-Opening Cinematic Theme Transition (1.5 Seconds)
+   ========================================================================== */
+
+/* Configure root transition container */
+::view-transition-group(root) {
+  animation-duration: var(--gate-transition-duration, 3500ms);
+  animation-timing-function: cubic-bezier(0.25, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+/* Incoming view (new theme) is stationary underneath, fully revealed */
+::view-transition-new(root) {
+  animation: none;
+  animation-duration: var(--gate-transition-duration, 3500ms);
+  animation-timing-function: cubic-bezier(0.25, 1, 0.3, 1);
+  mix-blend-mode: normal;
+  z-index: 1;
+}
+
+/* Outgoing view (old theme) splits symmetrically from center and moves outward */
+::view-transition-old(root) {
+  animation-name: gate-open;
+  animation-duration: var(--gate-transition-duration, 3500ms);
+  animation-timing-function: cubic-bezier(0.25, 1, 0.3, 1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+  z-index: 2;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+/* 10-point symmetrical polygon defining left and right sliding panels */
+@keyframes gate-open {
+  0% {
+    clip-path: polygon(
+      0% 0%,
+      calc(50% + 0.5px) 0%,
+      calc(50% + 0.5px) 100%,
+      0% 100%,
+      0% 0%,
+      100% 0%,
+      100% 100%,
+      calc(50% - 0.5px) 100%,
+      calc(50% - 0.5px) 0%,
+      100% 0%
+    );
+  }
+  100% {
+    clip-path: polygon(
+      0% 0%,
+      0% 0%,
+      0% 100%,
+      0% 100%,
+      0% 0%,
+      100% 0%,
+      100% 100%,
+      100% 100%,
+      100% 0%,
+      100% 0%
+    );
+  }
+}
+
+/* Disable gate animation when reduced motion is preferred */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* Technical grid pattern background utility */
+.bg-tech-grid {
+  background-image: radial-gradient(#DCE5F0 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+
+.dark .bg-tech-grid {
+  background-image: radial-gradient(#334155 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+
+.bg-tech-grid-dense {
+  background-image: linear-gradient(to right, #EAF2FF 1px, transparent 1px),
+                    linear-gradient(to bottom, #EAF2FF 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dark .bg-tech-grid-dense {
+  background-image: linear-gradient(to right, #1E293B 1px, transparent 1px),
+                    linear-gradient(to bottom, #1E293B 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Subtle Dotted Grid Pattern with smooth radial fade */
+.hero-dotted-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(circle, rgba(203, 213, 225, 0.5) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 85% 65% at 50% 35%, black 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 35%, black 40%, transparent 100%);
+}
+
+.dark .hero-dotted-grid {
+  background-image: radial-gradient(circle, rgba(59, 130, 246, 0.22) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 85% 65% at 50% 35%, black 45%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 35%, black 45%, transparent 100%);
+}
+
+/* ==========================================================================
+   Hero Starfield & Ambient Shooting Star Animations
+   ========================================================================== */
+
+.animate-star-subtle {
+  animation-name: star-twinkle-subtle;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+.animate-star-pulse {
+  animation-name: star-twinkle-pulse;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+/* Layering and Stacking Order: Star layer strictly behind Hero content */
+.shooting-stars-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 10;
+}
+
+@keyframes star-twinkle-subtle {
+  0%, 100% {
+    opacity: var(--min-opacity, 0.3);
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: var(--max-opacity, 0.85);
+    transform: scale(1.1);
+  }
+}
+
+@keyframes star-twinkle-pulse {
+  0%, 100% {
+    opacity: var(--min-opacity, 0.2);
+    transform: scale(0.8);
+  }
+  40%, 60% {
+    opacity: var(--max-opacity, 0.95);
+    transform: scale(1.25);
+  }
+}
+
+/* ==========================================================================
+   Three Cinematic Shooting Star Flight Paths
+   Path 1: High Arc (3s duration, 0s delay)
+   Path 2: Mid Arc  (2s duration, 1s delay)
+   Path 3: Low Arc  (1s duration, 2.5s delay)
+   ========================================================================== */
+
+/* Base shooting star element */
+.shooting-star-base {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+  transform-origin: right center;
+}
+
+.shooting-star-trail {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+}
+
+.shooting-star-head {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 9999px;
+  background-color: var(--star-head-color);
+}
+
+/* Path 1: High Arc — 3s duration, 0s delay, starts top: 10%, right: -5% */
+.shooting-star--1 {
+  top: 10%;
+  right: -5%;
+  width: 130px;
+  height: 1.5px;
+  animation-name: flight-path-1;
+  animation-duration: 3s;
+  animation-delay: 0s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.shooting-star-trail--1 {
+  background: var(--star-trail-1);
+  box-shadow: var(--star-trail-glow-1);
+}
+
+.shooting-star-head--1 {
+  width: 3.2px;
+  height: 3.2px;
+  box-shadow: var(--star-head-glow-1);
+}
+
+/* Path 2: Mid Arc — 2s duration, 1s delay, starts top: 40%, right: -5% */
+.shooting-star--2 {
+  top: 40%;
+  right: -5%;
+  width: 160px;
+  height: 2px;
+  animation-name: flight-path-2;
+  animation-duration: 2s;
+  animation-delay: 1s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.shooting-star-trail--2 {
+  background: var(--star-trail-2);
+  box-shadow: var(--star-trail-glow-2);
+}
+
+.shooting-star-head--2 {
+  width: 3.8px;
+  height: 3.8px;
+  box-shadow: var(--star-head-glow-2);
+}
+
+/* Path 3: Low Arc — 1s duration, 2.5s delay, starts top: 70%, right: 10% */
+.shooting-star--3 {
+  top: 70%;
+  right: 10%;
+  width: 190px;
+  height: 2.5px;
+  animation-name: flight-path-3;
+  animation-duration: 1s;
+  animation-delay: 2.5s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.shooting-star-trail--3 {
+  background: var(--star-trail-3);
+  box-shadow: var(--star-trail-glow-3);
+}
+
+.shooting-star-head--3 {
+  width: 4.5px;
+  height: 4.5px;
+  box-shadow: var(--star-head-glow-3);
+}
+
+/* ==========================================================================
+   Keyframe Animations for Three Distinct Flight Paths
+   Strict top-right to bottom-left:
+   - Negative horizontal translation (leftward)
+   - Positive vertical translation (downward)
+   - Angle aligns with flight vector so white head leads and tail streams behind
+   ========================================================================== */
+
+/* Path 1: High Arc — Sweeps across upper Hero behind the main headline */
+@keyframes flight-path-1 {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(160deg) scaleX(0.2);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--star-opacity-1);
+    transform: translate3d(calc(-110vw * 0.08), calc(40vh * 0.08), 0) rotate(160deg) scaleX(1);
+  }
+  80% {
+    opacity: var(--star-opacity-1);
+    transform: translate3d(calc(-110vw * 0.80), calc(40vh * 0.80), 0) rotate(160deg) scaleX(1);
+  }
+  100% {
+    transform: translate3d(-110vw, 40vh, 0) rotate(160deg) scaleX(0.35);
+    opacity: 0;
+  }
+}
+
+/* Path 2: Mid Arc — Crosses central Hero behind supporting text & System Topology */
+@keyframes flight-path-2 {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(155deg) scaleX(0.2);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--star-opacity-2);
+    transform: translate3d(calc(-110vw * 0.08), calc(50vh * 0.08), 0) rotate(155deg) scaleX(1);
+  }
+  80% {
+    opacity: var(--star-opacity-2);
+    transform: translate3d(calc(-110vw * 0.80), calc(50vh * 0.80), 0) rotate(155deg) scaleX(1);
+  }
+  100% {
+    transform: translate3d(-110vw, 50vh, 0) rotate(155deg) scaleX(0.35);
+    opacity: 0;
+  }
+}
+
+/* Path 3: Low Arc — Fast streak sweeping lower Hero beneath CTA buttons */
+@keyframes flight-path-3 {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(163deg) scaleX(0.2);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--star-opacity-3);
+    transform: translate3d(calc(-100vw * 0.10), calc(30vh * 0.10), 0) rotate(163deg) scaleX(1);
+  }
+  75% {
+    opacity: var(--star-opacity-3);
+    transform: translate3d(calc(-100vw * 0.75), calc(30vh * 0.75), 0) rotate(163deg) scaleX(1);
+  }
+  100% {
+    transform: translate3d(-100vw, 30vh, 0) rotate(163deg) scaleX(0.35);
+    opacity: 0;
+  }
+}
+
+/* Accessibility: Disable shooting star animations when reduced motion is preferred */
+@media (prefers-reduced-motion: reduce) {
+  .animate-star-subtle,
+  .animate-star-pulse,
+  .shooting-star--1,
+  .shooting-star--2,
+  .shooting-star--3,
+  .shooting-star-base {
+    animation: none !important;
+    display: none !important;
+  }
+}
+
