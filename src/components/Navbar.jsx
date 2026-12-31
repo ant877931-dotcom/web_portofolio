@@ -1,19 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Menu, X } from 'lucide-react';
 import GithubIcon from './GithubIcon';
 import ThemeToggle from './ThemeToggle';
+import { profileData } from '../data/portfolioData';
+
+const NAV_LINKS = [
+  { name: 'Systems', href: '#systems', id: 'systems' },
+  { name: 'Benchmarks', href: '#projects', id: 'projects' },
+  { name: 'Background', href: '#about', id: 'about' },
+  { name: 'Contact', href: '#contact', id: 'contact' },
+];
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
-  const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef(null);
+  const menuBtnRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY;
-      setScrolled(scrollY > 20);
 
-      // Bottom of page fallback when final section cannot scroll to top of viewport
+      // Bottom-of-page fallback so #contact always highlights cleanly
       const docHeight = Math.max(
         document.body.offsetHeight,
         document.body.scrollHeight,
@@ -28,7 +36,7 @@ export default function Navbar() {
         return;
       }
 
-      const sections = ['home', 'expertise', 'projects', 'about', 'contact'];
+      const sections = ['home', 'systems', 'projects', 'about', 'contact'];
       const scrollPosition = scrollY + Math.min(window.innerHeight * 0.35, 200);
 
       for (let i = sections.length - 1; i >= 0; i--) {
@@ -53,45 +61,61 @@ export default function Navbar() {
     };
   }, []);
 
-  const navLinks = [
-    { name: 'Home', href: '#home' },
-    { name: 'Expertise', href: '#expertise' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'About', href: '#about' },
-    { name: 'Contact', href: '#contact' },
-  ];
+  // Dismiss mobile menu on Escape or click/tap outside
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+        menuBtnRef.current?.focus();
+      }
+    };
+
+    const handlePointerDown = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [isOpen]);
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
-        scrolled
-          ? 'bg-white/90 dark:bg-brand-dark-bg/90 backdrop-blur-md border-b border-brand-border dark:border-brand-dark-border'
-          : 'bg-white dark:bg-brand-dark-bg border-b border-brand-border/60 dark:border-brand-dark-border/60'
-      }`}
+      ref={headerRef}
+      className="fixed top-0 left-0 right-0 z-50 bg-white/85 dark:bg-black/85 backdrop-blur-md border-b border-black/10 dark:border-white/10 transition-colors duration-200"
     >
-      <div className="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto px-6 sm:px-8">
         <div className="flex items-center justify-between h-14">
           {/* Personal Brand */}
           <a
             href="#home"
-            className="text-sm font-semibold tracking-tight text-brand-text dark:text-brand-dark-text hover:text-brand-blue dark:hover:text-brand-dark-accent transition-colors"
-            aria-label="Portfolio Home"
+            aria-current={activeSection === 'home' ? 'location' : undefined}
+            className="font-sans text-[15px] font-semibold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] hover:text-[#0066CC] dark:hover:text-[#2997FF] transition-colors whitespace-nowrap"
+            aria-label="Muhammad Royyan Portfolio Home"
           >
-            AI &amp; IoT Engineer
+            {profileData.name}
           </a>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-6" aria-label="Main Navigation">
-            {navLinks.map((link) => {
-              const isActive = activeSection === link.href.substring(1);
+          {/* Desktop Navigation — generous spacing, zero index numbers */}
+          <nav className="hidden md:flex items-center gap-8" aria-label="Main Navigation">
+            {NAV_LINKS.map((link) => {
+              const isActive = activeSection === link.id;
               return (
                 <a
-                  key={link.name}
+                  key={link.id}
                   href={link.href}
-                  className={`text-sm transition-colors py-1 ${
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`text-[13px] font-medium py-1 transition-colors whitespace-nowrap ${
                     isActive
-                      ? 'text-brand-blue dark:text-brand-dark-accent font-medium'
-                      : 'text-brand-muted dark:text-brand-dark-secondary hover:text-brand-text dark:hover:text-brand-dark-text'
+                      ? 'text-[#0066CC] dark:text-[#2997FF]'
+                      : 'text-[#6E6E73] dark:text-[#A1A1A6] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
                   }`}
                 >
                   {link.name}
@@ -99,36 +123,39 @@ export default function Navbar() {
               );
             })}
 
-            <div className="h-3.5 w-px bg-brand-border dark:border-brand-dark-border" aria-hidden="true" />
+            <div className="flex items-center gap-3 pl-2">
+              <ThemeToggle />
 
-            {/* Theme Toggle */}
-            <ThemeToggle />
-
-            {/* GitHub link */}
-            <a
-              href="https://github.com/ant877931-dotcom"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub Profile (opens in new tab)"
-              className="inline-flex items-center gap-1.5 text-sm text-brand-muted dark:text-brand-dark-secondary hover:text-brand-text dark:hover:text-brand-dark-text transition-colors"
-            >
-              <GithubIcon className="w-4 h-4" />
-              <span>GitHub</span>
-            </a>
+              <a
+                href={profileData.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub Profile (opens in new tab)"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#6E6E73] dark:text-[#A1A1A6] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] transition-colors whitespace-nowrap"
+              >
+                <GithubIcon className="w-4 h-4 shrink-0" />
+                <span>GitHub</span>
+              </a>
+            </div>
           </nav>
 
           {/* Mobile navigation controls */}
-          <div className="flex md:hidden items-center gap-3">
+          <div className="flex md:hidden items-center gap-1">
             <ThemeToggle />
             <button
+              ref={menuBtnRef}
               type="button"
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-1.5 rounded text-brand-muted dark:text-brand-dark-secondary hover:text-brand-text dark:hover:text-brand-dark-text focus:outline-none"
+              onClick={() => setIsOpen((prev) => !prev)}
+              className="inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-[#6E6E73] dark:text-[#A1A1A6] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] dark:focus-visible:ring-[#2997FF]"
               aria-expanded={isOpen}
               aria-controls="mobile-menu"
               aria-label="Toggle navigation menu"
             >
-              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isOpen ? (
+                <X className="w-5 h-5" aria-hidden="true" />
+              ) : (
+                <Menu className="w-5 h-5" aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
@@ -138,35 +165,36 @@ export default function Navbar() {
       {isOpen && (
         <div
           id="mobile-menu"
-          className="md:hidden border-b border-brand-border dark:border-brand-dark-border bg-white dark:bg-brand-dark-bg px-4 pt-2 pb-4 space-y-1"
+          className="md:hidden border-b border-black/10 dark:border-white/10 bg-white/95 dark:bg-black/95 backdrop-blur-md px-6 pt-2 pb-5 space-y-1"
         >
-          {navLinks.map((link) => {
-            const isActive = activeSection === link.href.substring(1);
+          {NAV_LINKS.map((link) => {
+            const isActive = activeSection === link.id;
             return (
               <a
-                key={link.name}
+                key={link.id}
                 href={link.href}
+                aria-current={isActive ? 'location' : undefined}
                 onClick={() => setIsOpen(false)}
-                className={`block py-2 text-sm transition-colors ${
+                className={`flex items-center min-h-[44px] py-2 text-base font-medium transition-colors ${
                   isActive
-                    ? 'text-brand-blue dark:text-brand-dark-accent font-medium'
-                    : 'text-brand-muted dark:text-brand-dark-secondary hover:text-brand-text dark:hover:text-brand-dark-text'
+                    ? 'text-[#0066CC] dark:text-[#2997FF]'
+                    : 'text-[#6E6E73] dark:text-[#A1A1A6] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
                 }`}
               >
                 {link.name}
               </a>
             );
           })}
-          <div className="pt-2 border-t border-brand-border dark:border-brand-dark-border mt-2">
+          <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] mt-2">
             <a
-              href="https://github.com/ant877931-dotcom"
+              href={profileData.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 py-2 text-sm text-brand-muted dark:text-brand-dark-secondary hover:text-brand-text dark:hover:text-brand-dark-text"
+              className="flex items-center gap-2 min-h-[44px] py-2 text-sm font-medium text-[#6E6E73] dark:text-[#A1A1A6] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]"
             >
               <GithubIcon className="w-4 h-4" />
-              <span>GitHub @ant877931-dotcom</span>
+              <span>GitHub {profileData.githubHandle}</span>
             </a>
           </div>
         </div>

@@ -11,20 +11,31 @@ if (typeof document !== 'undefined') {
 }
 
 const ThemeContext = createContext({
-  theme: 'system',
+  theme: 'light',
   resolvedTheme: 'light',
   setTheme: () => {},
   toggleTheme: () => {},
   isTransitioning: false,
 });
 
+// Reusable singleton AudioContext prevents hitting browser concurrent-context limits
+let sharedAudioCtx = null;
+
+function getSharedAudioContext() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return null;
+  if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+    sharedAudioCtx = new AudioContextClass();
+  }
+  return sharedAudioCtx;
+}
+
 // Procedural heavy industrial shield gate sound fallback (Web Audio API)
-// Produces a powerful mechanical hydraulic unclamp, heavy servo glide, and energy discharge
+// Produces a mechanical hydraulic unclamp, servo glide, and energy discharge
 function playSynthesizedShieldGateSound() {
   try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    const ctx = new AudioContextClass();
+    const ctx = getSharedAudioContext();
+    if (!ctx) return;
     if (ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
@@ -32,10 +43,10 @@ function playSynthesizedShieldGateSound() {
     const now = ctx.currentTime;
     const duration = 1.45; // Natural decay of mechanical impact and servo glide
 
-    // Master volume envelope for volume 1.0 delivery
+    // Master volume envelope calibrated to balanced playback level
     const masterGain = ctx.createGain();
     masterGain.gain.setValueAtTime(0.0001, now);
-    masterGain.gain.linearRampToValueAtTime(0.35, now + 0.05); // Rapid heavy impact
+    masterGain.gain.linearRampToValueAtTime(0.18, now + 0.05); // Balanced impact
     masterGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     masterGain.connect(ctx.destination);
 
@@ -112,23 +123,19 @@ export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
     try {
       const stored = localStorage.getItem('theme');
-      if (stored === 'light' || stored === 'dark' || stored === 'system') {
+      if (stored === 'light' || stored === 'dark') {
         return stored;
       }
     } catch (e) {
       // Storage unavailable
     }
-    return 'system';
+    return 'light';
   });
 
   const [resolvedTheme, setResolvedTheme] = useState(() => {
     try {
       const stored = localStorage.getItem('theme');
       if (stored === 'dark') return 'dark';
-      if (stored === 'light') return 'light';
-      if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        return 'dark';
-      }
     } catch (e) {}
     return 'light';
   });
@@ -138,7 +145,7 @@ export function ThemeProvider({ children }) {
     try {
       const shieldAudio = new Audio('/sounds/shield.mp3');
       shieldAudio.preload = 'auto';
-      shieldAudio.volume = 1.0;
+      shieldAudio.volume = 0.45;
       shieldAudio.playbackRate = 1.0;
       shieldAudioRef.current = shieldAudio;
 
@@ -154,7 +161,7 @@ export function ThemeProvider({ children }) {
     }
   }, []);
 
-  // Safe sound trigger: plays shield.mp3 at volume 1.0, falling back to Web Audio synthesis if missing/blocked
+  // Safe sound trigger: plays shield.mp3 at balanced volume, falling back to Web Audio synthesis if missing/blocked
   const playShieldAudio = () => {
     const prefersReducedMotion = typeof window !== 'undefined' && 
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -189,12 +196,12 @@ export function ThemeProvider({ children }) {
     if (isDark) {
       root.classList.add('dark');
       root.style.colorScheme = 'dark';
-      if (themeMeta) themeMeta.setAttribute('content', '#0B1120');
+      if (themeMeta) themeMeta.setAttribute('content', '#000000');
       setResolvedTheme('dark');
     } else {
       root.classList.remove('dark');
       root.style.colorScheme = 'light';
-      if (themeMeta) themeMeta.setAttribute('content', '#123B70');
+      if (themeMeta) themeMeta.setAttribute('content', '#FFFFFF');
       setResolvedTheme('light');
     }
   };
@@ -218,7 +225,7 @@ export function ThemeProvider({ children }) {
     }
   }, [theme]);
 
-  // Set theme with synchronized 1.5s Gate Opening View Transition, Audio & Sparks
+  // Set theme with synchronized 3.5s Gate Opening View Transition, Audio & Sparks
   const setTheme = (newTheme, animate = true) => {
     if (newTheme !== 'light' && newTheme !== 'dark' && newTheme !== 'system') return;
 
@@ -249,11 +256,6 @@ export function ThemeProvider({ children }) {
       try {
         localStorage.setItem('theme', newTheme);
       } catch (e) {}
-
-      // Users with reduced motion / fallback are scrolled to top instantly
-      if (typeof window !== 'undefined') {
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      }
       return;
     }
 
@@ -286,15 +288,19 @@ export function ThemeProvider({ children }) {
         }
       });
 
+      const scrollHomeAfterGate = () => {
+        if (typeof window === 'undefined') return;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      };
+
       // Fallback timeout protection using GATE_TRANSITION_DURATION
       const fallbackTimer = setTimeout(() => {
         document.documentElement.classList.remove('gate-transitioning');
         isTransitioningRef.current = false;
         setIsTransitioning(false);
-        // The exact moment the animation finishes (after 3500ms), smoothly scroll to top
-        if (typeof window !== 'undefined') {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        // The exact moment the animation finishes (after 3500ms), scroll to top
+        scrollHomeAfterGate();
       }, GATE_TRANSITION_DURATION + 150);
 
       // Release lock and clean up when the View Transition finishes
@@ -305,10 +311,8 @@ export function ThemeProvider({ children }) {
           document.documentElement.classList.remove('gate-transitioning');
           isTransitioningRef.current = false;
           setIsTransitioning(false);
-          // The exact moment the animation finishes (after 3500ms), smoothly scroll back to top ("Home")
-          if (typeof window !== 'undefined') {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
+          // The exact moment the animation finishes (after 3500ms), scroll back to top ("Home")
+          scrollHomeAfterGate();
         });
     } catch (e) {
       // Graceful fallback if startViewTransition throws
@@ -318,7 +322,7 @@ export function ThemeProvider({ children }) {
       try {
         localStorage.setItem('theme', newTheme);
       } catch (err) {}
-      if (typeof window !== 'undefined') {
+      if (typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       isTransitioningRef.current = false;

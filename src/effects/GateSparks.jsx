@@ -15,8 +15,10 @@ export const fireSparks = () => {
 export default function GateSparks() {
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
+  const wasTransitioningRef = useRef(false);
   const { isTransitioning } = useTheme();
 
+  // Mount-only spark engine driven by gate:fire-sparks (never cancelled by isTransitioning flip)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -430,22 +432,6 @@ export default function GateSparks() {
       animFrameRef.current = requestAnimationFrame(render);
     };
 
-    // Clean up when transition ends or reduced motion is active
-    if (!isTransitioning) {
-      if (animFrameRef.current) {
-        cancelAnimationFrame(animFrameRef.current);
-        animFrameRef.current = null;
-      }
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      try {
-        if (canvas.hidePopover && canvas.matches(':popover-open')) {
-          canvas.hidePopover();
-        }
-      } catch (e) {}
-    } else {
-      triggerSequence();
-    }
-
     // Support direct trigger via custom event
     const handleFireEvent = () => triggerSequence();
     window.addEventListener('gate:fire-sparks', handleFireEvent);
@@ -465,6 +451,29 @@ export default function GateSparks() {
         }
       } catch (e) {}
     };
+  }, []);
+
+  // Clean up only when an active transition finishes (true -> false)
+  useEffect(() => {
+    if (wasTransitioningRef.current && !isTransitioning) {
+      if (animFrameRef.current) {
+        cancelAnimationFrame(animFrameRef.current);
+        animFrameRef.current = null;
+      }
+      const canvas = canvasRef.current;
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        try {
+          if (canvas.hidePopover && canvas.matches(':popover-open')) {
+            canvas.hidePopover();
+          }
+        } catch (e) {}
+      }
+    }
+    wasTransitioningRef.current = isTransitioning;
   }, [isTransitioning]);
 
   return (

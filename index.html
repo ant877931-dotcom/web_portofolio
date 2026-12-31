@@ -2,46 +2,45 @@
 <html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'><rect width='32' height='32' rx='6' fill='%23123B70'/><circle cx='16' cy='16' r='6' stroke='%232563EB' stroke-width='2' fill='%23FFFFFF'/><path d='M16 6v4M16 22v4M6 16h4M22 16h4' stroke='%232563EB' stroke-width='2' stroke-linecap='round'/></svg>" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'><rect width='32' height='32' rx='8' fill='%231D1D1F'/><circle cx='16' cy='16' r='6' stroke='%23F5F5F7' stroke-width='2'/><circle cx='16' cy='16' r='2.5' fill='%230071E3'/></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Explore AI, computer vision, IoT hardware integration, backend systems, and automation projects by an engineer educated at Politeknik Manufaktur Bangka Belitung." />
-    <meta name="theme-color" content="#123B70" />
+    <meta name="description" content="Muhammad Royyan — Software, AI & Embedded IoT Systems Engineer. Go & Python backends, Edge Computer Vision, and offline-first ESP32 / Raspberry Pi systems." />
+    <meta name="theme-color" content="#FFFFFF" />
     
     <!-- Open Graph Meta -->
-    <meta property="og:title" content="AI &amp; IoT Engineer | Portfolio" />
-    <meta property="og:description" content="Explore AI, computer vision, IoT hardware integration, backend systems, and automation projects by an engineer educated at Politeknik Manufaktur Bangka Belitung." />
+    <meta property="og:title" content="Muhammad Royyan | Full-Stack to Silicon" />
+    <meta property="og:description" content="Software, AI & Embedded IoT Systems Engineer. Go & Python backends, Edge Computer Vision, and offline-first ESP32 / Raspberry Pi systems." />
     <meta property="og:type" content="website" />
     
-    <!-- Anti-Flash Theme Script -->
+    <!-- Anti-Flash Theme Script (Light is default when no localStorage preference is stored) -->
     <script>
       (function() {
         try {
           var stored = localStorage.getItem('theme');
-          var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var isDark = stored === 'dark' || ((!stored || stored === 'system') && systemDark);
+          var isDark = stored === 'dark';
           if (isDark) {
             document.documentElement.classList.add('dark');
             document.documentElement.style.colorScheme = 'dark';
             var themeMeta = document.querySelector('meta[name="theme-color"]');
-            if (themeMeta) themeMeta.setAttribute('content', '#0B1120');
+            if (themeMeta) themeMeta.setAttribute('content', '#000000');
           } else {
             document.documentElement.classList.remove('dark');
             document.documentElement.style.colorScheme = 'light';
             var themeMeta = document.querySelector('meta[name="theme-color"]');
-            if (themeMeta) themeMeta.setAttribute('content', '#123B70');
+            if (themeMeta) themeMeta.setAttribute('content', '#FFFFFF');
           }
         } catch (e) {}
       })();
     </script>
 
-    <!-- Google Fonts: Inter -->
+    <!-- Google Fonts: IBM Plex Mono (telemetry readouts only) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <title>AI &amp; IoT Engineer | Portfolio</title>
+    <title>Muhammad Royyan | Software, AI &amp; Embedded IoT Engineer</title>
   </head>
-  <body class="bg-brand-bg dark:bg-[#0B1120] text-brand-text dark:text-[#F3F4F6] font-sans antialiased selection:bg-brand-surface dark:selection:bg-[#111827] selection:text-brand-blue dark:selection:text-[#3B82F6] transition-colors duration-200">
+  <body class="bg-brand-bg dark:bg-brand-dark-bg text-brand-text dark:text-brand-dark-text font-sans antialiased selection:bg-brand-blue/15 dark:selection:bg-brand-dark-accent/25 selection:text-brand-text dark:selection:text-brand-dark-text transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

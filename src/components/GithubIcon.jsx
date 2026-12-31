@@ -1,9 +1,12 @@
 import React from 'react';
 
-export default function GithubIcon({ className = "w-4 h-4", ...props }) {
+export default function GithubIcon({ className = 'w-4 h-4', ...props }) {
+  const isLabeled = Boolean(props['aria-label'] || props['aria-labelledby']);
   return (
     <svg
-      role="img"
+      role={isLabeled ? 'img' : undefined}
+      aria-hidden={isLabeled ? undefined : 'true'}
+      focusable="false"
       viewBox="0 0 24 24"
       fill="currentColor"
       className={className}
